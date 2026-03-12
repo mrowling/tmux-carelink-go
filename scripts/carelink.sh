@@ -14,6 +14,7 @@ get_carelink_url() {
 get_trend_arrow() {
   local trend=$1
   case $trend in
+    0) echo "" ;;   # NONE - show nothing or direction text
     1) echo "⇈" ;;  # DoubleUp/TripleUp
     2) echo "↑" ;;  # SingleUp
     3) echo "↗" ;;  # FortyFiveUp
@@ -21,7 +22,7 @@ get_trend_arrow() {
     5) echo "↘" ;;  # FortyFiveDown
     6) echo "↓" ;;  # SingleDown
     7) echo "⇊" ;;  # DoubleDown/TripleDown
-    *) echo "" ;;   # NONE or unknown
+    *) echo "" ;;   # Unknown
   esac
 }
 
@@ -46,6 +47,7 @@ main() {
   # Parse JSON response using basic grep/sed
   local sgv_mmol=$(echo "$response" | grep -o '"sgv_mmol":[0-9.]*' | cut -d: -f2)
   local trend=$(echo "$response" | grep -o '"trend":[0-9]*' | cut -d: -f2)
+  local direction=$(echo "$response" | grep -o '"direction":"[^"]*"' | cut -d'"' -f4)
   local age_minutes=$(echo "$response" | grep -o '"age_minutes":[0-9]*' | cut -d: -f2)
   
   if [ -z "$sgv_mmol" ]; then
@@ -61,6 +63,12 @@ main() {
     local arrow=$(get_trend_arrow "$trend")
     if [ -n "$arrow" ]; then
       output="${output} ${arrow}"
+    elif [ -n "$direction" ] && [ "$direction" != "NONE" ]; then
+      # If no arrow but we have a direction text, show it
+      output="${output} ${direction}"
+    elif [ "$direction" = "NONE" ]; then
+      # Show NONE explicitly
+      output="${output} NONE"
     fi
   fi
   
