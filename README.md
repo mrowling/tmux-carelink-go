@@ -59,7 +59,7 @@ set -g @carelink-url "http://localhost:8080"
 set -g @carelink-url "http://192.168.1.100:8080"
 
 # HTTPS server
-set -g @carelink-url "https://carelink.rowling-lab.org"
+set -g @carelink-url "https://your-server.example.com"
 ```
 
 ### Add to status bar
@@ -122,8 +122,6 @@ Add the carelink-go URL to your tmux config:
 
 ```bash
 set -g @carelink-url "http://localhost:8080"
-# or
-set -g @carelink-url "https://carelink.rowling-lab.org"
 ```
 
 Then reload your config:

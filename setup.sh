@@ -58,7 +58,7 @@ echo "=== Configuration ==="
 echo ""
 
 # Ask for carelink-go URL
-read -p "Enter your carelink-go server URL (e.g., http://localhost:8080 or https://carelink.rowling-lab.org): " CARELINK_URL
+read -p "Enter your carelink-go server URL (e.g., http://localhost:8080): " CARELINK_URL
 
 if [ -z "$CARELINK_URL" ]; then
   echo "Warning: No URL provided. You'll need to configure @carelink-url manually."
