@@ -3,6 +3,8 @@
 # Displays glucose readings from carelink-go HTTP API
 
 CURRENT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+CACHE_FILE="/tmp/tmux-carelink-cache-${USER}"
+CACHE_DURATION=60  # seconds
 
 # Get carelink-go URL from tmux option
 get_carelink_url() {
@@ -25,6 +27,19 @@ get_trend_arrow() {
   esac
 }
 
+# Check if cache is valid
+is_cache_valid() {
+  if [ ! -f "$CACHE_FILE" ]; then
+    return 1
+  fi
+  
+  local cache_time=$(stat -c %Y "$CACHE_FILE" 2>/dev/null || stat -f %m "$CACHE_FILE" 2>/dev/null)
+  local current_time=$(date +%s)
+  local age=$((current_time - cache_time))
+  
+  [ $age -lt $CACHE_DURATION ]
+}
+
 # Fetch and display glucose data
 main() {
   local carelink_url=$(get_carelink_url)
@@ -32,6 +47,12 @@ main() {
   # Check if URL is configured
   if [ -z "$carelink_url" ]; then
     echo "Set @carelink-url"
+    return
+  fi
+  
+  # Use cache if valid
+  if is_cache_valid; then
+    cat "$CACHE_FILE"
     return
   fi
   
@@ -64,6 +85,8 @@ main() {
     fi
   fi
   
+  # Cache the result
+  echo "$output" > "$CACHE_FILE"
   echo "$output"
 }
 
