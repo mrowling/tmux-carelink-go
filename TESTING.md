@@ -9,6 +9,9 @@ This guide helps you test the tmux-carelink-go plugin integration.
    # Test if the server is responding
    curl http://your-server-url:port/health
    curl http://your-server-url:port/latest
+   
+   # Example with a public server
+   curl https://carelink.rowling-lab.org/latest
    ```
 
 2. **tmux plugin installed**

@@ -46,7 +46,7 @@ run-shell ~/.config/tmux/plugins/tmux-carelink-go/carelink.tmux
 Add this to your tmux config:
 
 ```bash
-set -g @carelink-url "http://your-server:8080"
+set -g @carelink-url "http://localhost:8080"
 ```
 
 Example configurations:
@@ -58,8 +58,8 @@ set -g @carelink-url "http://localhost:8080"
 # Remote server
 set -g @carelink-url "http://192.168.1.100:8080"
 
-# HTTPS with custom port
-set -g @carelink-url "https://carelink.example.com:3000"
+# HTTPS server
+set -g @carelink-url "https://carelink.rowling-lab.org"
 ```
 
 ### Add to status bar
@@ -110,11 +110,27 @@ The plugin displays glucose data in the following format:
 
 ### Error States
 
-- `Configure @carelink-url` - The carelink-go URL is not configured
+- `Set @carelink-url` - The carelink-go URL is not configured
 - `No Data` - Cannot connect to carelink-go server or no response
 - `Parse Error` - Invalid response from server
 
 ## Troubleshooting
+
+### "Set @carelink-url" displayed
+
+Add the carelink-go URL to your tmux config:
+
+```bash
+set -g @carelink-url "http://localhost:8080"
+# or
+set -g @carelink-url "https://carelink.rowling-lab.org"
+```
+
+Then reload your config:
+
+```bash
+tmux source-file ~/.tmux.conf
+```
 
 ### "No Data" displayed
 
@@ -136,20 +152,6 @@ The plugin displays glucose data in the following format:
 ### "Parse Error" displayed
 
 The carelink-go server returned an unexpected response. Check the server logs and verify it's running the latest version.
-
-### "Configure @carelink-url" displayed
-
-Add the carelink-go URL to your tmux config:
-
-```bash
-set -g @carelink-url "http://localhost:8080"
-```
-
-Then reload your config:
-
-```bash
-tmux source-file ~/.tmux.conf
-```
 
 ## Development
 

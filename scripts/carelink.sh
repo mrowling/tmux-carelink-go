@@ -4,12 +4,9 @@
 
 CURRENT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Get carelink-go URL from tmux option or use default from custom URL input
+# Get carelink-go URL from tmux option
 get_carelink_url() {
   local url=$(tmux show-option -gqv "@carelink-url")
-  if [ -z "$url" ]; then
-    url="TYPE_YOUR_URL_HERE"
-  fi
   echo "$url"
 }
 
@@ -33,8 +30,8 @@ main() {
   local carelink_url=$(get_carelink_url)
   
   # Check if URL is configured
-  if [ "$carelink_url" = "TYPE_YOUR_URL_HERE" ]; then
-    echo "Configure @carelink-url"
+  if [ -z "$carelink_url" ]; then
+    echo "Set @carelink-url"
     return
   fi
   
