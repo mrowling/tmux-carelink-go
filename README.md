@@ -62,6 +62,52 @@ set -g @carelink-url "http://192.168.1.100:8080"
 set -g @carelink-url "https://your-server.example.com"
 ```
 
+### Cloudflare Access Authentication (Optional)
+
+If your carelink-go server is protected by [Cloudflare Access](https://developers.cloudflare.com/cloudflare-one/access-controls/service-credentials/service-tokens/), you can configure service token authentication.
+
+#### Creating Cloudflare Service Tokens
+
+1. In [Cloudflare One](https://one.dash.cloudflare.com), go to **Access controls** > **Service credentials** > **Service Tokens**
+2. Select **Create Service Token**
+3. Name your token (e.g., "tmux-carelink-go")
+4. Choose a duration
+5. Copy the Client ID and Client Secret
+
+**Warning:** The Client Secret is only shown once. Store it securely.
+
+#### Configuring Authentication
+
+**Option 1: Using tmux options (Recommended)**
+
+Add to your `~/.tmux.conf` or `~/.config/tmux/tmux.conf`:
+
+```bash
+set -g @carelink-cf-client-id "your-client-id.access"
+set -g @carelink-cf-client-secret "your-client-secret"
+```
+
+**Option 2: Using environment variables**
+
+Add to your shell profile (`~/.bashrc`, `~/.zshrc`, etc.):
+
+```bash
+export CARELINK_CF_CLIENT_ID="your-client-id.access"
+export CARELINK_CF_CLIENT_SECRET="your-client-secret"
+```
+
+**Note:** Tmux options take precedence over environment variables if both are set.
+
+#### How Authentication Works
+
+The plugin sends your Client ID and Secret on every request using the `CF-Access-Client-Id` and `CF-Access-Client-Secret` headers. This is the standard Cloudflare Access service token authentication method.
+
+#### Security Considerations
+
+- Credentials are read from tmux options or environment variables (not written to disk)
+- No credentials are logged or displayed in error messages
+- Service tokens are sent securely over HTTPS
+
 ### Add to status bar
 
 To display carelink data in your status bar, add `#{carelink}` to your status format:
@@ -113,6 +159,8 @@ The plugin displays glucose data in the following format:
 - `Set @carelink-url` - The carelink-go URL is not configured
 - `No Data` - Cannot connect to carelink-go server or no response
 - `Parse Error` - Invalid response from server
+- `CF Auth: Both ID and Secret required` - Only one Cloudflare credential is configured (need both)
+- `CF Auth Failed` - Cloudflare authentication failed (invalid or expired credentials)
 
 ## Troubleshooting
 
@@ -150,6 +198,44 @@ tmux source-file ~/.tmux.conf
 ### "Parse Error" displayed
 
 The carelink-go server returned an unexpected response. Check the server logs and verify it's running the latest version.
+
+### Cloudflare Authentication Issues
+
+#### "CF Auth: Both ID and Secret required"
+
+Only one Cloudflare credential is configured. You need to set both:
+
+```bash
+set -g @carelink-cf-client-id "your-client-id.access"
+set -g @carelink-cf-client-secret "your-client-secret"
+```
+
+Then reload your config:
+
+```bash
+tmux source-file ~/.tmux.conf
+```
+
+#### "CF Auth Failed"
+
+Your Cloudflare credentials are invalid or expired.
+
+1. Verify your credentials are correct:
+   ```bash
+   tmux show-option -gqv "@carelink-cf-client-id"
+   tmux show-option -gqv "@carelink-cf-client-secret"
+   ```
+
+2. Test authentication manually:
+   ```bash
+   curl -H "CF-Access-Client-Id: YOUR_CLIENT_ID" \
+        -H "CF-Access-Client-Secret: YOUR_CLIENT_SECRET" \
+        https://your-server.example.com/latest
+   ```
+
+3. If the token is expired, [renew it in Cloudflare One](https://developers.cloudflare.com/cloudflare-one/access-controls/service-credentials/service-tokens/#renew-service-tokens) or create a new service token
+
+4. Make sure your Cloudflare Access application is configured with a **Service Auth** policy to accept service tokens
 
 ## Development
 

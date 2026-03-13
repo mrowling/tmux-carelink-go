@@ -12,6 +12,24 @@ get_carelink_url() {
   echo "$url"
 }
 
+# Get Cloudflare Client ID from tmux option or environment variable
+get_cf_client_id() {
+  local client_id=$(tmux show-option -gqv "@carelink-cf-client-id")
+  if [ -z "$client_id" ]; then
+    client_id="${CARELINK_CF_CLIENT_ID}"
+  fi
+  echo "$client_id"
+}
+
+# Get Cloudflare Client Secret from tmux option or environment variable
+get_cf_client_secret() {
+  local client_secret=$(tmux show-option -gqv "@carelink-cf-client-secret")
+  if [ -z "$client_secret" ]; then
+    client_secret="${CARELINK_CF_CLIENT_SECRET}"
+  fi
+  echo "$client_secret"
+}
+
 # Convert trend number to arrow symbol
 get_trend_arrow() {
   local trend=$1
@@ -56,10 +74,44 @@ main() {
     return
   fi
   
-  # Fetch latest glucose reading
-  local response=$(curl -s -f -m 5 "${carelink_url}/latest" 2>/dev/null)
+  # Get Cloudflare credentials
+  local cf_client_id=$(get_cf_client_id)
+  local cf_client_secret=$(get_cf_client_secret)
   
-  if [ $? -ne 0 ] || [ -z "$response" ]; then
+  # Check if credentials are partially configured
+  if [ -n "$cf_client_id" ] && [ -z "$cf_client_secret" ]; then
+    echo "CF Auth: Both ID and Secret required"
+    return
+  fi
+  if [ -z "$cf_client_id" ] && [ -n "$cf_client_secret" ]; then
+    echo "CF Auth: Both ID and Secret required"
+    return
+  fi
+  
+  local response=""
+  local curl_exit_code=0
+  
+  # If Cloudflare credentials are configured, use them on every request
+  if [ -n "$cf_client_id" ] && [ -n "$cf_client_secret" ]; then
+    response=$(curl -s -f -m 5 \
+      -H "CF-Access-Client-Id: ${cf_client_id}" \
+      -H "CF-Access-Client-Secret: ${cf_client_secret}" \
+      "${carelink_url}/latest" 2>/dev/null)
+    curl_exit_code=$?
+    
+    # Check for authentication failure
+    if [ $curl_exit_code -ne 0 ]; then
+      echo "CF Auth Failed"
+      return
+    fi
+    
+  else
+    # No Cloudflare auth configured, use regular request
+    response=$(curl -s -f -m 5 "${carelink_url}/latest" 2>/dev/null)
+    curl_exit_code=$?
+  fi
+  
+  if [ $curl_exit_code -ne 0 ] || [ -z "$response" ]; then
     echo "No Data"
     return
   fi
